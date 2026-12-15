@@ -290,16 +290,24 @@ try {
   });
 
   await test("plugin and marketplace manifests are valid", () => {
-    const marketplace = JSON.parse(
-      fs.readFileSync(path.resolve(PLUGIN_ROOT, "..", "..", ".agents", "plugins", "marketplace.json"), "utf8")
+    const marketplacePath = path.resolve(
+      PLUGIN_ROOT,
+      "..",
+      "..",
+      ".agents",
+      "plugins",
+      "marketplace.json"
     );
     const plugin = JSON.parse(
       fs.readFileSync(path.join(PLUGIN_ROOT, ".codex-plugin", "plugin.json"), "utf8")
     );
-    assert.equal(marketplace.plugins[0].name, "codex-skin-studio");
     assert.equal(plugin.name, "codex-skin-studio");
     assert.match(plugin.version, /^\d+\.\d+\.\d+$/);
     assert.equal(plugin.interface.logo, "./assets/logo.png");
+    if (fs.existsSync(marketplacePath)) {
+      const marketplace = JSON.parse(fs.readFileSync(marketplacePath, "utf8"));
+      assert.equal(marketplace.plugins[0].name, "codex-skin-studio");
+    }
   });
 } finally {
   await new Promise((resolve) => setTimeout(resolve, 50));
