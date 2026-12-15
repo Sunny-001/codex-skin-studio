@@ -1,0 +1,44 @@
+# Agent Install Contract
+
+Use these steps when a user provides the URL of this repository and asks
+Codex to install and open Codex Skin Studio.
+
+1. Derive the GitHub repository root from the supplied address. For example,
+   both of these identify the marketplace source `OWNER/REPO`:
+
+   - `https://github.com/OWNER/REPO`
+   - `https://github.com/OWNER/REPO/blob/main/AGENTS_INSTALL.md`
+
+   Do not pass a GitHub `blob` file URL directly to the marketplace command.
+2. Add the marketplace with the Codex CLI:
+
+   ```powershell
+   codex plugin marketplace add OWNER/REPO --ref main --json
+   ```
+
+3. Install the plugin:
+
+   ```powershell
+   codex plugin add codex-skin-studio@codex-skin-studio --json
+   ```
+
+4. Read `installedPath` from the `plugin add --json` result and locate
+   `skills\codex-skin-studio\scripts\launch.ps1` inside it. If the CLI did not
+   return a path, search under `%USERPROFILE%\.codex\plugins\cache` for
+   `codex-skin-studio`.
+5. Run the launcher from the installed plugin directory:
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "<launch.ps1>" open
+   ```
+
+6. Report the launcher's result to the user. If the result says a restart was
+   scheduled, Codex will reopen in managed mode after the current response.
+   Do not run a separate restart command.
+7. If this is the first managed launch, Codex may ask the user to sign in to
+   the isolated managed profile once. After signing in, run the same launcher
+   `open` command again if the manager did not open by itself. Later managed
+   launches reuse that sign-in and do not require another login.
+
+Do not download an installer, write to Program Files, create shortcuts, modify
+WindowsApps, modify `app.asar`, or install a separate Dream Skin application.

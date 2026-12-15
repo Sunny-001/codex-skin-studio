@@ -1,0 +1,7 @@
+.tmp-*/
+.tmp-state/
+.tmp-themes/
+*.log
+node_modules/
+Thumbs.db
+.DS_Store

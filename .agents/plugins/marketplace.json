@@ -1,0 +1,20 @@
+{
+  "name": "codex-skin-studio",
+  "interface": {
+    "displayName": "Codex Skin Studio"
+  },
+  "plugins": [
+    {
+      "name": "codex-skin-studio",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex-skin-studio"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
