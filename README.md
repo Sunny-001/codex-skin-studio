@@ -1,6 +1,6 @@
 # Codex Skin Studio
 
-Codex Skin Studio 是一个仅通过 GitHub 分发的 Codex Desktop 主题管理插件。安装后，Codex 左侧栏会出现“主题管理”按钮；点击即可在当前 Codex 内浏览 Dream Skin 在线画廊、下载并校验主题，然后直接切换。
+Codex Skin Studio 是一个通过 GitHub 或 Gitee 等 Git 仓库分发的 Codex Desktop 主题管理插件。安装后，Codex 左侧栏会出现“主题管理”按钮；点击即可在当前 Codex 内浏览 Dream Skin 在线画廊、下载并校验主题，然后直接切换。
 
 - 不需要独立安装包。
 - 不需要写入 Program Files。
@@ -12,18 +12,20 @@ Codex Skin Studio 是一个仅通过 GitHub 分发的 Codex Desktop 主题管理
 
 ## 一句话安装
 
-把下面内容中的仓库地址替换成你发布后的 GitHub 地址，然后在 Codex 中发送：
+在 Codex 中发送：
 
-> 请读取 `https://github.com/OWNER/REPO/blob/main/AGENTS_INSTALL.md`，按说明安装 Codex Skin Studio，并打开主题管理。
+> 请读取 `https://gitee.com/sunny_001/codex-skin-studio/blob/master/AGENTS_INSTALL.md`，按说明安装 Codex Skin Studio，并打开主题管理。
+
+如果仓库发布在其他 Git 平台，把链接替换为对应仓库中的 `AGENTS_INSTALL.md` 地址即可。
 
 Codex 会执行官方插件命令，不需要运行独立安装器：
 
 ```powershell
-codex plugin marketplace add OWNER/REPO --ref main --json
+codex plugin marketplace add https://gitee.com/sunny_001/codex-skin-studio.git --json
 codex plugin add codex-skin-studio@codex-skin-studio --json
 ```
 
-随后插件使用 Codex 自带的 Node 启动本地主题服务，并通过官方 Store 应用身份以托管模式重新打开 Codex。若当前 Codex 已经是带回环 CDP 的管理会话，则不会重启，会直接打开主题管理。
+命令不指定分支，会跟随仓库默认分支。随后插件使用 Codex 自带的 Node 启动本地主题服务，并通过官方 Store 应用身份以托管模式重新打开 Codex。若当前 Codex 已经是带回环 CDP 的管理会话，则不会重启，会直接打开主题管理。
 
 托管会话使用独立的 Chromium 配置目录。第一次进入该配置时，Codex 可能要求登录一次；登录后配置和主题会持久保留，以后不再需要重复登录。主题管理会在登录完成、正常界面出现后自动打开；如果没有自动打开，对 Codex 再说一次“打开 Codex 主题管理”即可。
 

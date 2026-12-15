@@ -3,18 +3,25 @@
 Use these steps when a user provides the URL of this repository and asks
 Codex to install and open Codex Skin Studio.
 
-1. Derive the GitHub repository root from the supplied address. For example,
-   both of these identify the marketplace source `OWNER/REPO`:
+1. Derive the repository root from the supplied address:
 
    - `https://github.com/OWNER/REPO`
    - `https://github.com/OWNER/REPO/blob/main/AGENTS_INSTALL.md`
+   - `https://gitee.com/OWNER/REPO`
+   - `https://gitee.com/OWNER/REPO/blob/master/AGENTS_INSTALL.md`
 
-   Do not pass a GitHub `blob` file URL directly to the marketplace command.
+   Do not pass a `blob` file URL directly to the marketplace command. For
+   GitHub, either `OWNER/REPO` or the full HTTPS URL works. For Gitee and other
+   hosts, use the full repository HTTPS URL, for example
+   `https://gitee.com/sunny_001/codex-skin-studio.git`.
 2. Add the marketplace with the Codex CLI:
 
    ```powershell
-   codex plugin marketplace add OWNER/REPO --ref main --json
+   codex plugin marketplace add "<repository-url>" --json
    ```
+
+   Do not add `--ref main`. Repositories may use `master` or another default
+   branch; omitting `--ref` follows the repository default branch.
 
 3. Install the plugin:
 

@@ -1,26 +1,26 @@
 # Codex Skin Studio
 
 Codex Skin Studio is a theme manager for Codex Desktop distributed entirely as
-a GitHub Codex plugin marketplace. After installation, a **Theme Manager**
+a Git-hosted Codex plugin marketplace. After installation, a **Theme Manager**
 entry appears in the Codex sidebar. It opens a local panel that can browse the
 Dream Skin community gallery, securely download and validate a theme, and
 apply it without a separate installer or desktop shortcut.
 
 ## One-sentence install
 
-Replace the repository URL and send this to Codex:
+Send this to Codex:
 
-> Read `https://github.com/OWNER/REPO/blob/main/AGENTS_INSTALL.md`, install
+> Read `https://gitee.com/sunny_001/codex-skin-studio/blob/master/AGENTS_INSTALL.md`, install
 > Codex Skin Studio as instructed, and open Theme Manager.
 
 Codex uses its native plugin commands:
 
 ```powershell
-codex plugin marketplace add OWNER/REPO --ref main --json
+codex plugin marketplace add https://gitee.com/sunny_001/codex-skin-studio.git --json
 codex plugin add codex-skin-studio@codex-skin-studio --json
 ```
 
-The plugin starts its local manager with the Node runtime bundled inside the
+The commands follow the repository default branch. The plugin starts its local manager with the Node runtime bundled inside the
 official Codex desktop package. If Codex is not already running in a managed
 session, it schedules a managed restart through the registered Store
 AppUserModelId after the current response.
