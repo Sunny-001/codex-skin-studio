@@ -15,14 +15,14 @@ Codex Skin Studio 是一个通过 GitHub 或 Gitee 等 Git 仓库分发的 Codex
 
 在 Codex 中发送：
 
-> 请读取 `https://gitee.com/sunny_001/codex-skin-studio/blob/master/AGENTS_INSTALL.md`，按说明安装 Codex Skin Studio，并打开主题管理。
+> 请读取 `https://github.com/Sunny-001/codex-skin-studio/blob/master/AGENTS_INSTALL.md`，按说明安装 Codex Skin Studio，并打开主题管理。
 
 如果仓库发布在其他 Git 平台，把链接替换为对应仓库中的 `AGENTS_INSTALL.md` 地址即可。
 
 Codex 会执行官方插件命令，不需要运行独立安装器：
 
 ```powershell
-codex plugin marketplace add https://gitee.com/sunny_001/codex-skin-studio.git --json
+codex plugin marketplace add https://github.com/Sunny-001/codex-skin-studio.git --json
 codex plugin add codex-skin-studio@codex-skin-studio --json
 ```
 
