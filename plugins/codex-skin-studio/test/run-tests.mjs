@@ -22,6 +22,7 @@ process.env.CODEX_SKIN_STUDIO_CDP_PORT = "19335";
 const { readZipEntries } = await import("../runtime/scripts/zip.mjs");
 const store = await import("../runtime/scripts/theme-store.mjs");
 const { ACTIVE_THEME_DIR } = await import("../runtime/scripts/common.mjs");
+const { buildStartupCommand } = await import("../runtime/scripts/autostart.mjs");
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -287,6 +288,42 @@ try {
     assert.match(source, /ActivateApplication/);
     assert.match(source, /Start-CodexPackageApplication -Codex \$codex -Arguments/);
     assert.doesNotMatch(source, /Start-Process -FilePath \$codex\.executable/);
+    assert.match(source, /'status'/);
+    assert.match(source, /running = \(\$existing\.Count -gt 0\)/);
+  });
+
+  await test("background recovery survives normal Codex restarts", () => {
+    const watcherPath = path.join(RUNTIME, "scripts", "watcher.mjs");
+    const checked = spawnSync(process.execPath, ["--check", watcherPath], { encoding: "utf8" });
+    assert.equal(checked.status, 0, checked.stderr || checked.stdout);
+
+    const watcher = fs.readFileSync(watcherPath, "utf8");
+    const open = fs.readFileSync(path.join(RUNTIME, "scripts", "open.mjs"), "utf8");
+    const server = fs.readFileSync(path.join(RUNTIME, "scripts", "server.mjs"), "utf8");
+    assert.match(watcher, /normal Codex launch detected/);
+    assert.match(watcher, /watcher\.lock\.json/);
+    assert.match(watcher, /native-mode/);
+    assert.match(open, /async function recoverManagedCodex/);
+    assert.match(open, /ensurePersistence\(\{ startWatcher: true \}\)/);
+    assert.match(server, /await removePersistence\(\)/);
+    assert.match(buildStartupCommand(), /-WindowStyle Hidden/);
+    assert.match(buildStartupCommand(), /autostart\.ps1/);
+
+    if (process.platform === "win32") {
+      for (const scriptName of ["autostart.ps1", "codex-control.ps1"]) {
+        const scriptPath = path.join(RUNTIME, "scripts", scriptName).replaceAll("'", "''");
+        const parse = spawnSync(
+          "powershell.exe",
+          [
+            "-NoProfile",
+            "-Command",
+            `$tokens=$null;$errors=$null;[void][System.Management.Automation.Language.Parser]::ParseFile('${scriptPath}',[ref]$tokens,[ref]$errors);if($errors.Count){$errors|ForEach-Object{$_.Message};exit 1}`,
+          ],
+          { encoding: "utf8" }
+        );
+        assert.equal(parse.status, 0, parse.stderr || parse.stdout);
+      }
+    }
   });
 
   await test("plugin and marketplace manifests are valid", () => {

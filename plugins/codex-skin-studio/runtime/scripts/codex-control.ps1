@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('discover', 'restart', 'verify')]
+  [ValidateSet('discover', 'status', 'restart', 'verify')]
   [string]$Action = 'discover',
   [ValidateRange(1024, 65535)]
   [int]$Port = 9335,
@@ -238,6 +238,16 @@ try {
       version = $codex.version
       bundledNode = $codex.bundledNode
       bundledNodeExists = Test-Path -LiteralPath $codex.bundledNode -PathType Leaf
+    })
+    exit 0
+  }
+  if ($Action -eq 'status') {
+    $existing = @(Get-ManagedCodexProcesses -Codex $codex)
+    Write-Result ([ordered]@{
+      ok = $true
+      running = ($existing.Count -gt 0)
+      processCount = $existing.Count
+      pids = @($existing | ForEach-Object { [int]$_.Id })
     })
     exit 0
   }

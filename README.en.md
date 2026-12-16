@@ -30,6 +30,14 @@ profile opens, Codex may require one sign-in. The sign-in is then retained for
 later managed launches. If Theme Manager does not open after sign-in, ask
 Codex to open Theme Manager again.
 
+After Theme Manager is opened for the first time, the plugin registers a
+removable per-user background recovery entry under
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` with the value name
+`CodexSkinStudio`. It creates no desktop shortcut and requires no administrator
+rights. When Codex is launched normally after a full exit, or after a Windows
+restart, the helper restores the managed session within a few seconds, brings
+back the sidebar **Theme Manager** button, and reapplies the active theme.
+
 ## Usage
 
 Send this to Codex at any time:
@@ -43,7 +51,9 @@ The manager includes:
 - One-click import and application.
 - Instant switching in a managed session.
 - A confirmation dialog for the first managed restart.
-- **Restore native appearance**.
+- **Restore native appearance** removes the theme, sidebar button, and the
+  per-user recovery entry. Asking Codex to open Theme Manager again re-enables
+  automatic recovery.
 
 The local server listens only on `127.0.0.1:9470`. State is stored under
 `%LOCALAPPDATA%\CodexSkinStudio`.
@@ -57,8 +67,8 @@ Codex Dream Skin. A separate Dream Skin installation is not required. See
 The managed session uses an isolated profile and loopback-only CDP. It never
 modifies `WindowsApps`, `app.asar`, or Codex signatures.
 
-After a full Codex exit and a normal relaunch, the sidebar button is absent
-until the user asks Codex to open Theme Manager again.
+After a full Codex exit and a normal relaunch, the background helper restores
+the managed session and sidebar button automatically.
 
 ## Limitations
 
@@ -68,6 +78,8 @@ until the user asks Codex to open Theme Manager again.
 - The online gallery depends on the public `dreamskin.cc` API.
 - Codex DOM changes may require selector updates.
 - Future Codex versions may disable remote debugging for production builds.
+- Automatic recovery depends on the per-user startup entry. If security
+  software disables it, ask Codex to open Theme Manager again.
 
 ## License
 

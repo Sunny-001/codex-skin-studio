@@ -504,7 +504,7 @@ $("modalConfirm").addEventListener("click", async () => {
 });
 
 $("restore").addEventListener("click", async () => {
-  if (!confirm("恢复 Codex 原生外观？")) return;
+  if (!confirm("恢复 Codex 原生外观？侧栏主题管理会关闭，并暂停重启后自动恢复。")) return;
   try {
     const result = await postJson("/api/restore", {});
     toast(result.message || "已恢复原生外观");

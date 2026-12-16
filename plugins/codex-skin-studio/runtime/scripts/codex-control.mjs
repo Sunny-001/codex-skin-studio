@@ -41,6 +41,18 @@ export async function discoverCodex() {
   return result.parsed;
 }
 
+export async function getCodexProcessStatus() {
+  const result = await runCodexControl(["status"], 30000);
+  if (!result.ok || !result.parsed?.ok) {
+    throw new Error(result.parsed?.error || result.output || "无法检查 Codex 进程状态。");
+  }
+  return {
+    running: Boolean(result.parsed.running),
+    processCount: Number(result.parsed.processCount || 0),
+    pids: Array.isArray(result.parsed.pids) ? result.parsed.pids : [],
+  };
+}
+
 export async function verifyCodexEndpoint(cdpPort) {
   const result = await runCodexControl(["verify", "-Port", String(cdpPort)], 15000);
   return Boolean(result.ok && result.parsed?.verified);

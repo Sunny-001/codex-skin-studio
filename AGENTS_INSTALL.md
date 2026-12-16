@@ -46,6 +46,12 @@ Codex to install and open Codex Skin Studio.
    the isolated managed profile once. After signing in, run the same launcher
    `open` command again if the manager did not open by itself. Later managed
    launches reuse that sign-in and do not require another login.
+8. The launcher registers a current-user background recovery entry so the next
+   normal Codex launch restores the managed session, active theme, and sidebar
+   button automatically. It uses only the per-user `CodexSkinStudio` value
+   under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; it does not need
+   administrator rights or a desktop shortcut. “恢复 Codex 原生外观” removes it.
 
 Do not download an installer, write to Program Files, create shortcuts, modify
-WindowsApps, modify `app.asar`, or install a separate Dream Skin application.
+WindowsApps, create system scheduled tasks, modify `app.asar`, or install a
+separate Dream Skin application.

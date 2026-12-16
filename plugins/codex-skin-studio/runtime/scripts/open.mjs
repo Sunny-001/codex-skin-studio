@@ -22,9 +22,11 @@ import {
 } from "./injector-client.mjs";
 import {
   discoverCodex,
+  getCodexProcessStatus,
   restartManagedCodex,
   verifyCodexEndpoint,
 } from "./codex-control.mjs";
+import { ensurePersistence } from "./autostart.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SERVER = path.join(RUNTIME_ROOT, "scripts", "server.mjs");
@@ -155,6 +157,35 @@ async function applyActiveThemeIfPresent() {
   return result;
 }
 
+async function recoverManagedCodex() {
+  if (isNativeMode()) return { ok: true, action: "native" };
+  await discoverCodex();
+  const settings = getPaths().settings;
+  const verified = await verifyCodexEndpoint(settings.cdpPort);
+  if (verified) {
+    await ensureServer();
+    await ensurePersistence({ startWatcher: false });
+    const injected = await applyActiveThemeIfPresent();
+    if (injected && !injected.ok) log(`Theme restore failed: ${injected.output}`);
+    return { ok: true, action: "manager-ready" };
+  }
+
+  const status = await getCodexProcessStatus();
+  if (!status.running) return { ok: true, action: "no-codex" };
+  if (isNativeMode()) return { ok: true, action: "native" };
+
+  await ensureServer();
+  await ensurePersistence({ startWatcher: false });
+  log("Normal Codex launch detected; restoring the managed session.");
+  await launchManagedCodex();
+  if (!isNativeMode()) {
+    const injected = await applyActiveThemeIfPresent();
+    if (injected && !injected.ok) log(`Theme restore failed: ${injected.output}`);
+  }
+  log("Managed session restored after a normal Codex launch.");
+  return { ok: true, action: "restored" };
+}
+
 async function delayedLaunch(delaySeconds) {
   await sleep(Math.max(0, delaySeconds) * 1000);
   try {
@@ -162,6 +193,7 @@ async function delayedLaunch(delaySeconds) {
     await launchManagedCodex();
     const injected = await applyActiveThemeIfPresent();
     if (injected && !injected.ok) log(`Initial theme injection failed: ${injected.output}`);
+    await ensurePersistence({ startWatcher: true });
     requestOpenManager();
     log("Managed Codex restart completed.");
     return { ok: true };
@@ -180,6 +212,7 @@ async function delayedApply(delaySeconds) {
     await launchManagedCodex();
     const injected = await applyActiveThemeIfPresent();
     if (injected && !injected.ok) throw new Error(injected.output || "主题注入失败。");
+    await ensurePersistence({ startWatcher: true });
     log("Theme applied after managed restart.");
     return { ok: true };
   } catch (error) {
@@ -215,6 +248,11 @@ async function main() {
     process.exitCode = (await delayedApply(delay)).ok ? 0 : 1;
     return;
   }
+  if (flag === "recover") {
+    const result = await recoverManagedCodex();
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
   if (flag === "status") {
     const settings = getPaths().settings;
     const state = await fetch(`http://127.0.0.1:${settings.port}/api/state`, {
@@ -229,11 +267,14 @@ async function main() {
   }
 
   await discoverCodex();
+  clearNativeMode();
+  await ensurePersistence({ startWatcher: false });
   const server = await ensureServer();
   const paths = getPaths();
   const verified = await verifyCodexEndpoint(paths.settings.cdpPort);
   const identity = verified ? await getBrowserIdentity(paths.settings.cdpPort) : null;
   if (identity) {
+    await ensurePersistence({ startWatcher: true });
     requestOpenManager();
     console.log(JSON.stringify({
       ok: true,

@@ -32,6 +32,7 @@ import {
   prepareActiveTheme,
 } from "./theme-store.mjs";
 import { MAX_ARCHIVE_BYTES } from "./zip.mjs";
+import { ensurePersistence, removePersistence } from "./autostart.mjs";
 
 const paths = getPaths();
 const settings = paths.settings;
@@ -267,6 +268,7 @@ function servePreview(response, key) {
 
 async function applyPreparedTheme(theme) {
   clearNativeMode();
+  await ensurePersistence({ startWatcher: false });
   await prepareActiveTheme(settings.themeRoot, theme.key);
   const identity = await getVerifiedBrowserIdentity({ force: true });
   if (!identity) {
@@ -291,6 +293,7 @@ async function applyPreparedTheme(theme) {
       message: "当前皮肤会话未完成注入，需要重启 Codex 后重试。",
     };
   }
+  await ensurePersistence({ startWatcher: true });
   return { ok: true, theme, message: `已切换到 ${theme.name}` };
 }
 
@@ -510,6 +513,13 @@ async function ensureLauncherInjected() {
 
 async function restoreNative() {
   enterNativeMode();
+  let persistenceError = null;
+  try {
+    await removePersistence();
+  } catch (error) {
+    persistenceError = String(error?.message || error);
+    console.error(`Could not remove Codex Skin Studio startup entry: ${persistenceError}`);
+  }
   const identity = await getVerifiedBrowserIdentity({ force: true });
   if (identity) {
     await runInjector("remove", {
@@ -520,7 +530,13 @@ async function restoreNative() {
     });
     await evaluateLauncherOnTargets("window.__codexSkinStudioManagerLauncher?.dispose?.()");
   }
-  return { ok: true, message: "已恢复 Codex 原生外观。" };
+  const message = persistenceError
+    ? "已恢复 Codex 原生外观，但未能移除自动恢复启动项；可重新打开主题管理后再试一次。"
+    : "已恢复 Codex 原生外观，并关闭重启后自动恢复；需要主题管理时再对 Codex 说“打开 Codex 主题管理”。";
+  return {
+    ok: true,
+    message,
+  };
 }
 
 const server = http.createServer(async (request, response) => {
@@ -596,6 +612,7 @@ const server = http.createServer(async (request, response) => {
           const theme = findTheme(body.key);
           if (!theme) throw new Error("主题不存在。");
           clearNativeMode();
+          await ensurePersistence({ startWatcher: false });
           await prepareActiveTheme(settings.themeRoot, theme.key);
           requestOpenManager();
           scheduleApplyAfterRestart();
